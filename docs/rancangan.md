@@ -1,6 +1,6 @@
 # Rancangan kibul
 
-Status: menunggu review. Belum ada implementasi. Semua sintaks, nama kolom, dan nama berkas di dokumen ini adalah usulan.
+Status: tiga keputusan di bagian 8 disetujui pada 19 Desember 2026. Sintaks, nama kolom, dan nama berkas di dokumen ini adalah rancangan.
 
 ## 1. Pengalaman pengguna
 
@@ -418,11 +418,13 @@ Batch disusun di memori. Target awalnya sampai 100.000 baris di laptop biasa, da
 - Nama layanan seperti GoFood, Tokopedia, dan BRI hanya contoh pilihan. Datanya tidak menggambarkan kinerja perusahaan tersebut.
 - Nama pelanggan dibuat acak. Kemiripan dengan orang nyata adalah kebetulan.
 
-## 8. Keputusan sebelum implementasi
+## 8. Keputusan yang disetujui
 
-1. **Apakah CSV berelasi boleh menunggu versi 0.2?** Rekomendasi: ya. Kalau kurikulum awal sudah mencakup SQL join, bentuk ini perlu masuk versi 0.1.
-2. **Apakah nama kolom dan opsi CLI memakai bahasa Indonesia?** Rekomendasi: ya, karena sasarannya pelajar Indonesia. Mengubahnya setelah rilis akan merusak materi yang sudah memakainya.
-3. **Apakah lisensinya MIT?** Rekomendasi: ya, karena singkat dan longgar untuk dipakai di kelas maupun proyek lain.
+Disetujui pada 19 Desember 2026.
+
+1. CSV berelasi menunggu versi 0.2. Versi 0.1 memakai satu CSV datar.
+2. Nama kolom, opsi CLI, dan pesan memakai bahasa Indonesia.
+3. Lisensinya MIT.
 
 ## Sumber
 
