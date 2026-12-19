@@ -28,13 +28,13 @@ def _kosong(kolom, nilai, rng):
 # Urutan di sini adalah urutan penyuntikan. Tiap jenis selalu punya minimal satu
 # kolom yang belum disentuh jenis sebelumnya, jadi semuanya bisa kena satu baris.
 MASALAH_SEL = {
-    "tidak_valid": (("jumlah", "diskon_persen"), _negatif_atau_berlebih),
+    "invalid": (("jumlah", "diskon_persen"), _negatif_atau_berlebih),
     "format": (("waktu_pesanan", "harga_satuan"), _format_lain),
-    "kategori": (("kota", "kanal", "metode_bayar"), _penulisan_lain),
-    "kosong": (("nama_pelanggan", "kota", "kanal", "metode_bayar"), _kosong),
+    "category": (("kota", "kanal", "metode_bayar"), _penulisan_lain),
+    "missing": (("nama_pelanggan", "kota", "kanal", "metode_bayar"), _kosong),
 }
 # Duplikat terakhir, supaya salinannya identik termasuk masalah di dalamnya.
-JENIS = (*MASALAH_SEL, "duplikat")
+JENIS = (*MASALAH_SEL, "duplicates")
 
 
 def rusak_sel(baris, jenis, sudah_kena, rng):
@@ -64,7 +64,7 @@ def suntik(baris_bersih, persen_masalah, seed):
         banyak = hitung_kena(len(baris_bersih), persen_masalah[jenis])
         terpilih = rng.sample(range(len(baris_bersih)), banyak)
         banyak_kena[jenis] = banyak
-        if jenis == "duplikat":
+        if jenis == "duplicates":
             baris = _sisipkan_salinan(baris, terpilih, rng)
         else:
             for i in terpilih:

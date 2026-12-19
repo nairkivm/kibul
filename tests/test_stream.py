@@ -36,11 +36,11 @@ def test_seed_stream():
 
 
 def test_peluang_masalah():
-    semua = ambil("fastfood", 200, {"duplikat": 100, "kosong": 100})
+    semua = ambil("fastfood", 200, {"duplicates": 100, "missing": 100})
     assert all(None in r.values() for r in semua)
     assert len({(r["id_pesanan"], r["no_item"]) for r in semua}) == 100
 
-    sebagian = ambil("fastfood", 5000, {"kosong": 10})
+    sebagian = ambil("fastfood", 5000, {"missing": 10})
     assert 400 < sum(None in r.values() for r in sebagian) < 600
 
 
@@ -87,19 +87,19 @@ def test_berhenti_saat_menunggu():
 
 
 def test_maks_lewat_cli():
-    argumen = [*PERINTAH, "--laju", "500", "--maks", "20"]
+    argumen = [*PERINTAH, "--rate", "500", "--max", "20"]
     hasil = subprocess.run(argumen, capture_output=True, timeout=60)
     assert hasil.returncode == 0
     baris = hasil.stdout.decode("utf-8").splitlines()
     assert len(baris) == 20
     datetime.strptime(json.loads(baris[0])["waktu_pesanan"], "%Y-%m-%d %H:%M:%S")
-    assert b"selesai record=20" in hasil.stderr
+    assert b"done records=20" in hasil.stderr
 
 
 def test_sinyal_berhenti_rapi():
     windows = sys.platform == "win32"
     proses = subprocess.Popen(
-        [*PERINTAH, "--laju", "50"],
+        [*PERINTAH, "--rate", "50"],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if windows else 0,
@@ -108,25 +108,25 @@ def test_sinyal_berhenti_rapi():
     proses.send_signal(signal.CTRL_BREAK_EVENT if windows else signal.SIGTERM)
     sisa, galat = proses.communicate(timeout=30)
     assert proses.returncode == 0
-    assert b"selesai record=" in galat
+    assert b"done records=" in galat
     assert all(json.loads(b) for b in (pertama + sisa).splitlines())
     assert (pertama + sisa).endswith(b"\n")
 
 
 def test_pipa_ditutup():
-    argumen = [*PERINTAH, "--laju", "100"]
+    argumen = [*PERINTAH, "--rate", "100"]
     proses = subprocess.Popen(argumen, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     proses.stdout.readline()
     proses.stdout.close()
     galat = proses.stderr.read()
     assert proses.wait(timeout=30) == 0
-    assert b"selesai record=" in galat
+    assert b"done records=" in galat
     assert b"Traceback" not in galat and b"Exception" not in galat
 
 
 def test_keluar_ke_berkas(tmp_path):
     berkas = tmp_path / "data.jsonl"
-    argumen = [*PERINTAH, "--laju", "500", "--maks", "3", "--keluar", str(berkas)]
+    argumen = [*PERINTAH, "--rate", "500", "--max", "3", "--output", str(berkas)]
     assert subprocess.run(argumen, capture_output=True, timeout=60).returncode == 0
     assert len(berkas.read_text(encoding="utf-8").splitlines()) == 3
     assert subprocess.run(argumen, capture_output=True, timeout=60).returncode == 2

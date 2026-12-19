@@ -7,7 +7,7 @@ Status: tiga keputusan di bagian 8 disetujui pada 19 Desember 2026. Sintaks, nam
 ### Batch fast food (default)
 
 ```powershell
-kibul batch --jumlah 1000 --seed 42
+kibul batch --rows 1000 --seed 42
 ```
 
 Perintah ini menulis `kibul_fastfood.csv` di folder aktif. Contoh isinya:
@@ -22,13 +22,13 @@ FF-000002,1,2025-01-01 12:03:41,PLG-0052,Bagus Saputra,Cimahi,GoFood,GoPay,FF-P0
 Ringkasan dicetak ke stderr supaya tidak tercampur dengan data:
 
 ```text
-bidang=fastfood seed=42 baris_bersih=1000 baris_akhir=1000 berkas=kibul_fastfood.csv
+business=fastfood seed=42 clean_rows=1000 final_rows=1000 output=kibul_fastfood.csv
 ```
 
 ### Batch elektronik dengan duplikat dan nilai kosong
 
 ```powershell
-kibul batch --bidang elektronik --jumlah 500 --seed 42 --masalah duplikat=5 kosong=10
+kibul batch --business electronics --rows 500 --seed 42 --issues duplicates=5 missing=10
 ```
 
 Hasilnya 525 baris: 500 baris bersih ditambah 25 salinan. Pada potongan berikut, `metode_bayar` di pesanan kedua kosong dan baris pesanan pertama muncul dua kali.
@@ -43,7 +43,7 @@ EL-000001,1,2025-01-01 09:15:22,PLG-0008,Budi Santoso,Surabaya,Tokopedia,Transfe
 ### Stream
 
 ```powershell
-kibul stream --laju 2
+kibul stream --rate 2
 ```
 
 Dua record per detik keluar ke stdout, satu objek JSON per baris, sampai Ctrl+C ditekan:
@@ -56,16 +56,16 @@ Dua record per detik keluar ke stdout, satu objek JSON per baris, sampai Ctrl+C 
 
 | Opsi | Berlaku di | Default | Arti |
 |---|---|---|---|
-| `--bidang` | keduanya | `fastfood` | `fastfood`, `elektronik`, atau path ke berkas TOML sendiri |
+| `--business` | keduanya | `fastfood` | `fastfood`, `electronics`, atau path ke berkas TOML sendiri |
 | `--seed` | keduanya | acak, lalu dicetak | Bilangan bulat penentu hasil acak |
-| `--masalah` | keduanya | tidak ada | Satu atau beberapa `jenis=persen`. Tanpa persen berarti 5 |
-| `--jumlah` | batch | 1000 | Jumlah baris bersih |
-| `--mulai`, `--sampai` | batch | `2025-01-01`, `2025-12-31` | Rentang tanggal pesanan |
-| `--pemisah` | batch | `koma` | `koma` atau `titik-koma`. Excel dengan regional Indonesia biasanya mengharapkan titik koma |
-| `--timpa` | keduanya | mati | Izinkan menimpa berkas yang sudah ada |
-| `--laju` | stream | 1 | Record per detik |
-| `--maks` | stream | tanpa batas | Berhenti setelah sekian record |
-| `--keluar` | keduanya | berkas CSV (batch), stdout (stream) | Path berkas keluaran. `-` berarti stdout |
+| `--issues` | keduanya | tidak ada | Satu atau beberapa `TYPE=PERCENT`. Tanpa persen berarti 5 |
+| `--rows` | batch | 1000 | Jumlah baris bersih |
+| `--start`, `--end` | batch | `2025-01-01`, `2025-12-31` | Rentang tanggal pesanan |
+| `--delimiter` | batch | `comma` | `comma` atau `semicolon`. Excel dengan regional Indonesia biasanya mengharapkan titik koma |
+| `--overwrite` | keduanya | mati | Izinkan menimpa berkas yang sudah ada |
+| `--rate` | stream | 1 | Record per detik |
+| `--max` | stream | tanpa batas | Berhenti setelah sekian record |
+| `--output` | keduanya | berkas CSV (batch), stdout (stream) | Path berkas keluaran. `-` berarti stdout |
 
 ## 2. Arsitektur MVP
 
@@ -96,7 +96,7 @@ kibul/
 │   ├── stream.py          # mengatur laju, batas, dan cara berhenti
 │   └── bidang/
 │       ├── fastfood.toml
-│       └── elektronik.toml
+│       └── electronics.toml
 ├── tests/
 └── .github/workflows/tes.yml
 ```
@@ -260,7 +260,7 @@ Targetnya sekitar 12 produk per bidang. Harga adalah asumsi, bukan hasil riset p
 | | Satu CSV datar | Beberapa CSV berelasi |
 |---|---|---|
 | Mulai belajar | Langsung dibuka di Excel atau pandas | Perlu memahami join dulu |
-| Arti `--jumlah` | Jelas, yaitu jumlah baris | Harus memilih tabel mana yang dihitung |
+| Arti `--rows` | Jelas, yaitu jumlah baris | Harus memilih tabel mana yang dihitung |
 | Penyuntikan masalah | Satu aturan untuk satu tabel | Perlu aturan per tabel dan risiko relasi rusak |
 | Kekurangan | Data pelanggan dan produk berulang | Lebih banyak berkas dan aturan |
 | Cocok untuk | Pembersihan, agregasi, visualisasi | SQL join dan pemodelan data |
@@ -273,11 +273,11 @@ Ongkir tidak dimasukkan. Nilainya milik pesanan, sehingga akan terhitung ganda k
 
 | Jenis | Kolom yang boleh terkena | Sebelum | Sesudah | Latihan |
 |---|---|---|---|---|
-| `duplikat` | Seluruh baris | 1 baris `FF-000001`, item 1 | 2 baris identik | Deteksi dan hapus duplikat |
-| `kosong` | `nama_pelanggan`, `kota`, `kanal`, `metode_bayar` | `QRIS` | kosong di CSV, `null` di JSON | Menangani nilai hilang |
+| `duplicates` | Seluruh baris | 1 baris `FF-000001`, item 1 | 2 baris identik | Deteksi dan hapus duplikat |
+| `missing` | `nama_pelanggan`, `kota`, `kanal`, `metode_bayar` | `QRIS` | kosong di CSV, `null` di JSON | Menangani nilai hilang |
 | `format` | `waktu_pesanan`, `harga_satuan` | `2025-03-14 18:42:10`, `18000` | `14/03/2025 18:42`, `Rp18.000` | Parsing tanggal dan angka |
-| `kategori` | `kota`, `kanal`, `metode_bayar` | `Transfer BRI` | `transfer bri`, `TRANSFER BRI`, `Transfer BRI ` (spasi di akhir) | Standardisasi teks |
-| `tidak_valid` | `jumlah`, `diskon_persen` | `2`, `10` | `-2`, `150` | Validasi aturan bisnis |
+| `category` | `kota`, `kanal`, `metode_bayar` | `Transfer BRI` | `transfer bri`, `TRANSFER BRI`, `Transfer BRI ` (spasi di akhir) | Standardisasi teks |
+| `invalid` | `jumlah`, `diskon_persen` | `2`, `10` | `-2`, `150` | Validasi aturan bisnis |
 
 Kolom kunci dan `total_item` tidak pernah diubah. Karena `total_item` tetap benar, nilai `jumlah` atau `diskon_persen` yang rusak bisa dihitung kembali.
 
@@ -288,28 +288,28 @@ Kolom kunci dan `total_item` tidak pernah diubah. Karena `total_item` tetap bena
 - Seed, konfigurasi, opsi, dan versi kibul yang sama menghasilkan CSV yang identik sampai tingkat byte di Windows dan Linux pada versi Python yang sama. Berkas selalu memakai UTF-8 dan akhir baris `\n`.
 - Kesamaan antarversi Python diperiksa di CI, tetapi tidak dijanjikan.
 - Rentang tanggal default tetap, bukan "setahun terakhir", supaya hasilnya tidak berubah besok.
-- Data bersih dan masalah memakai sumber acak terpisah. Perintah yang sama tanpa `--masalah` menghasilkan versi bersih dari data yang sama, sehingga bisa dipakai sebagai pembanding.
-- `--jumlah 100` tidak dijanjikan sama dengan 100 baris pertama dari `--jumlah 1000`.
+- Data bersih dan masalah memakai sumber acak terpisah. Perintah yang sama tanpa `--issues` menghasilkan versi bersih dari data yang sama, sehingga bisa dipakai sebagai pembanding.
+- `--rows 100` tidak dijanjikan sama dengan 100 baris pertama dari `--rows 1000`.
 
 ### Jumlah data
 
-`--jumlah N` berarti tepat N baris bersih, bukan N pesanan. Kalau pesanan terakhir melewati batas, jumlah itemnya dikurangi sebelum pesanan itu dibuat, jadi isinya tetap konsisten.
+`--rows N` berarti tepat N baris bersih, bukan N pesanan. Kalau pesanan terakhir melewati batas, jumlah itemnya dikurangi sebelum pesanan itu dibuat, jadi isinya tetap konsisten.
 
-Hanya `duplikat` yang mengubah jumlah baris akhir. Masalah lain mengubah isi sel.
+Hanya `duplicates` yang mengubah jumlah baris akhir. Masalah lain mengubah isi sel.
 
 ### Persentase
 
 - Persen dihitung dari N baris bersih: `k = floor(N × persen / 100 + 0,5)`.
-- Untuk `duplikat`, dipilih k baris sumber yang berbeda dan masing-masing disalin sekali. Jumlah akhirnya N + k. Contohnya 1.000 baris dengan 5% menjadi 1.050. Porsi salinan terhadap hasil akhir adalah 50/1.050, sekitar 4,8%.
+- Untuk `duplicates`, dipilih k baris sumber yang berbeda dan masing-masing disalin sekali. Jumlah akhirnya N + k. Contohnya 1.000 baris dengan 5% menjadi 1.050. Porsi salinan terhadap hasil akhir adalah 50/1.050, sekitar 4,8%.
 - Untuk masalah lain, dipilih k baris dan tepat satu sel per baris diubah.
 - Rentang yang diterima 0 sampai 100. Kalau k menjadi 0 karena datanya sedikit, CLI memberi peringatan.
 
 ### Urutan
 
-Urutan selalu `tidak_valid`, `format`, `kategori`, `kosong`, lalu `duplikat`, apa pun urutan penulisan di CLI.
+Urutan selalu `invalid`, `format`, `category`, `missing`, lalu `duplicates`, apa pun urutan penulisan di CLI.
 
 - Satu sel hanya boleh terkena satu masalah. Satu baris boleh terkena beberapa masalah di kolom berbeda. Selalu ada kolom yang tersisa, jadi jumlah k selalu tercapai.
-- `duplikat` terakhir supaya salinannya benar-benar identik, termasuk masalah di dalamnya. Akibatnya, jumlah sel bermasalah di hasil akhir bisa sedikit di atas k.
+- `duplicates` terakhir supaya salinannya benar-benar identik, termasuk masalah di dalamnya. Akibatnya, jumlah sel bermasalah di hasil akhir bisa sedikit di atas k.
 - Salinan diletakkan di posisi acak setelah baris sumbernya.
 
 ### Stream
@@ -318,8 +318,8 @@ Urutan selalu `tidak_valid`, `format`, `kategori`, `kosong`, lalu `duplikat`, ap
 - **Waktu:** `waktu_pesanan` memakai jam saat pesanan dibuat dalam WIB, walaupun VPS memakai UTC. Jam buka diabaikan supaya stream bisa dicoba kapan saja.
 - **Status:** setiap record dianggap transaksi yang sudah final. Stream tidak mengirim perubahan status.
 - **Laju:** record per detik, dihitung terhadap jadwal agar keterlambatan kecil tidak menumpuk. Ini target, bukan jaminan real-time.
-- **Masalah:** persen menjadi peluang per record. Duplikat mengirim ulang salah satu dari 20 record terakhir dan ikut dihitung dalam `--laju` serta `--maks`.
-- **Berhenti:** lewat Ctrl+C, SIGTERM di Linux, `--maks`, atau saat pipe penerima ditutup. Baris yang sedang ditulis diselesaikan dulu dan kode keluarnya 0.
+- **Masalah:** persen menjadi peluang per record. Duplikat mengirim ulang salah satu dari 20 record terakhir dan ikut dihitung dalam `--rate` serta `--max`.
+- **Berhenti:** lewat Ctrl+C, SIGTERM di Linux, `--max`, atau saat pipe penerima ditutup. Baris yang sedang ditulis diselesaikan dulu dan kode keluarnya 0.
 - **Seed:** urutan isi sama untuk seed yang sama, kecuali `waktu_pesanan`.
 
 Batch dan stream dengan seed yang sama tidak dijanjikan menghasilkan riwayat yang sama.
@@ -335,7 +335,7 @@ Batch dan stream dengan seed yang sama tidak dijanjikan menghasilkan riwayat yan
 
 Rekomendasi: stdout JSON Lines untuk MVP. Kafka baru ditambahkan kalau ada kebutuhan nyata, misalnya materi yang memang mengajarkan Kafka atau beberapa penerima yang harus membaca ulang data yang sama. Sebelum itu, keluaran stdout sudah bisa di-pipe ke alat producer Kafka milik pengguna.
 
-Di Windows PowerShell 5.1, pengalihan `>` bisa mengubah encoding. Untuk menyimpan stream, gunakan `--keluar berkas.jsonl`.
+Di Windows PowerShell 5.1, pengalihan `>` bisa mengubah encoding. Untuk menyimpan stream, gunakan `--output berkas.jsonl`.
 
 ### API
 
@@ -344,9 +344,9 @@ API masuk fase berikutnya, bukan MVP. CLI sudah memenuhi kebutuhan lokal, sedang
 ```text
 kibul api --port 8000
 
-GET /v1/data?bidang=elektronik&jumlah=100&seed=42&masalah=duplikat:5,kosong:10&format=json
-200  {"meta": {"bidang": "elektronik", "seed": 42, "baris_bersih": 100, "baris_akhir": 105}, "data": [...]}
-422  {"error": "jumlah harus antara 1 dan 10000"}
+GET /v1/data?business=electronics&rows=100&seed=42&issues=duplicates:5,missing:10&format=json
+200  {"meta": {"business": "electronics", "seed": 42, "clean_rows": 100, "final_rows": 105}, "data": [...]}
+422  {"error": "rows must be between 1 and 10000"}
 ```
 
 Parameter `format` menerima `json` atau `csv`. Server hanya mendengarkan di `127.0.0.1` secara default, tanpa UI, dan dipasang lewat `kibul[api]`. API memanggil fungsi yang sama dengan CLI.
@@ -355,10 +355,10 @@ Parameter `format` menerima `json` atau `csv`. Server hanya mendengarkan di `127
 
 | Fase | Pekerjaan | Hasil yang bisa dicek |
 |---|---|---|
-| 1. Batch fast food | `pyproject.toml`, konfigurasi, generator bersih, CSV, CLI, dan CI Windows serta Linux | `kibul batch --jumlah 1000 --seed 42` menghasilkan 1.000 baris yang lolos semua aturan |
-| 2. Elektronik | `elektronik.toml` dan kolom khusus dari produk | Bidang kedua berjalan tanpa percabangan nama bidang di mesin inti |
-| 3. Data berantakan | Lima penyuntik, urutan, dan ringkasan | `duplikat=5` pada 1.000 baris menghasilkan tepat 1.050 baris |
-| 4. Stream | JSON Lines, laju, batas, dan penghentian | `kibul stream --laju 5 --maks 20` selesai sekitar 4 detik dengan 20 baris JSON sah |
+| 1. Batch fast food | `pyproject.toml`, konfigurasi, generator bersih, CSV, CLI, dan CI Windows serta Linux | `kibul batch --rows 1000 --seed 42` menghasilkan 1.000 baris yang lolos semua aturan |
+| 2. Elektronik | `electronics.toml` dan kolom khusus dari produk | Bidang kedua berjalan tanpa percabangan nama bidang di mesin inti |
+| 3. Data berantakan | Lima penyuntik, urutan, dan ringkasan | `duplicates=5` pada 1.000 baris menghasilkan tepat 1.050 baris |
+| 4. Stream | JSON Lines, laju, batas, dan penghentian | `kibul stream --rate 5 --max 20` selesai sekitar 4 detik dengan 20 baris JSON sah |
 | 5. Rilis 0.1 | README lengkap, kamus kolom, lisensi, dan uji pasang dari nol | Orang lain bisa memasang dari GitHub di Windows dengan mengikuti README |
 | 6. Versi 0.2 | CSV berelasi dan penerbitan ke PyPI | `pip install kibul` berjalan. Nama `kibul` belum terpakai di PyPI per 19 Desember 2026 |
 | 7. Sesuai kebutuhan | API, lalu Kafka | Dikerjakan hanya kalau ada pemakai nyata |
@@ -367,13 +367,13 @@ Parameter `format` menerima `json` atau `csv`. Server hanya mendengarkan di `127
 
 | Area | Yang dites |
 |---|---|
-| Aturan bisnis | Delapan aturan konsistensi untuk beberapa seed dan ukuran, termasuk `--jumlah 1` |
+| Aturan bisnis | Delapan aturan konsistensi untuk beberapa seed dan ukuran, termasuk `--rows 1` |
 | Seed | Dua kali jalan menghasilkan byte yang sama. Seed berbeda menghasilkan data berbeda |
 | Kedua bidang | Tes aturan yang sama dijalankan untuk fast food dan elektronik, ditambah kolom khususnya |
 | Konfigurasi | Bidang contoh dari TOML di folder tes berjalan. Konfigurasi salah memberi pesan yang jelas |
 | Tiap masalah | Jumlah sel atau baris tepat k, hanya kolom yang diizinkan berubah, dan sisanya sama dengan versi bersih |
 | Gabungan masalah | Urutan opsi CLI tidak mengubah hasil, dan satu sel tidak terkena dua masalah |
-| Stream | Setiap baris JSON sah, `--maks` tepat, laju dites dengan jam tiruan, dan penghentian rapi |
+| Stream | Setiap baris JSON sah, `--max` tepat, laju dites dengan jam tiruan, dan penghentian rapi |
 | Smoke test Windows | CI memasang paket di `windows-latest`, menjalankan batch kedua bidang dan stream singkat, lalu membaca hasilnya |
 
 CI memakai Python 3.11 dan 3.14 di Windows dan Linux.
@@ -386,7 +386,7 @@ Perintah berikut baru berfungsi setelah fase 1 selesai. Dengan `uv`:
 git clone https://github.com/nairkivm/kibul.git
 cd kibul
 uv tool install .
-kibul batch --jumlah 100
+kibul batch --rows 100
 ```
 
 Dengan `pip` bawaan:
@@ -396,7 +396,7 @@ git clone https://github.com/nairkivm/kibul.git
 cd kibul
 python -m venv .venv
 .venv\Scripts\python -m pip install .
-.venv\Scripts\kibul batch --jumlah 100
+.venv\Scripts\kibul batch --rows 100
 ```
 
 Di Linux, bagian `.venv\Scripts\` diganti menjadi `.venv/bin/`.
@@ -412,7 +412,7 @@ Batch disusun di memori. Target awalnya sampai 100.000 baris di laptop biasa. Pe
 ## 7. Asumsi
 
 - Pengguna bisa menjalankan perintah terminal dan sudah punya Python atau `uv`.
-- Nama kolom, opsi CLI, dan pesan memakai bahasa Indonesia.
+- Nama kolom dan isi data memakai bahasa Indonesia. Opsi dan pesan CLI memakai bahasa Inggris.
 - Setiap data mewakili satu toko.
 - Harga tetap sepanjang periode dan pajak tidak dimodelkan.
 - Nama layanan seperti GoFood, Tokopedia, dan BRI hanya contoh pilihan. Datanya tidak menggambarkan kinerja perusahaan tersebut.
@@ -423,7 +423,7 @@ Batch disusun di memori. Target awalnya sampai 100.000 baris di laptop biasa. Pe
 Disetujui pada 19 Desember 2026.
 
 1. CSV berelasi menunggu versi 0.2. Versi 0.1 memakai satu CSV datar.
-2. Nama kolom, opsi CLI, dan pesan memakai bahasa Indonesia.
+2. Nama kolom memakai bahasa Indonesia. Opsi CLI semula juga, lalu pada hari yang sama diubah ke bahasa Inggris atas permintaan pemilik proyek.
 3. Lisensinya MIT.
 
 ## Sumber

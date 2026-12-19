@@ -1,7 +1,7 @@
 # Toko online elektronik. Harga adalah asumsi, dan semua merek fiktif.
 # Angka di sebelah pilihan adalah bobot: makin besar, makin sering muncul.
 
-nama = "elektronik"
+nama = "electronics"
 awalan_id = "EL"
 jam_buka = [0, 24]                 # pesanan online masuk sepanjang hari
 jam_ramai = [12, 19, 20, 21]

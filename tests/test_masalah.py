@@ -42,9 +42,9 @@ def test_contoh_perubahan(baris):
         kotor, _ = suntik(baris, {jenis: 100}, 42)
         for i, kolom in sel_berubah(baris, kotor):
             lama, baru = baris[i][kolom], kotor[i][kolom]
-            if jenis == "kosong":
+            if jenis == "missing":
                 assert baru is None
-            elif jenis == "kategori":
+            elif jenis == "category":
                 assert baru.strip().lower() == lama.lower()
             elif kolom == "jumlah":
                 assert baru == -lama
@@ -58,9 +58,9 @@ def test_contoh_perubahan(baris):
 
 @pytest.mark.parametrize("persen", [5, 100])
 def test_duplikat(baris, persen):
-    kotor, kena = suntik(baris, {"duplikat": persen}, 42)
+    kotor, kena = suntik(baris, {"duplicates": persen}, 42)
     k = N * persen // 100
-    assert kena == {"duplikat": k}
+    assert kena == {"duplicates": k}
     assert len(kotor) == N + k
     hitung = Counter(tuple(b.values()) for b in kotor)
     assert sorted(hitung.values()) == [1] * (N - k) + [2] * k
@@ -77,8 +77,8 @@ def test_gabungan_tidak_menumpuk_di_satu_sel(baris):
 
 
 def test_menambah_duplikat_tidak_mengubah_masalah_lain(baris):
-    tanpa, _ = suntik(baris, {"kosong": 10}, 42)
-    dengan, _ = suntik(baris, {"kosong": 10, "duplikat": 10}, 42)
+    tanpa, _ = suntik(baris, {"missing": 10}, 42)
+    dengan, _ = suntik(baris, {"missing": 10, "duplicates": 10}, 42)
     assert list(dict.fromkeys(tuple(b.values()) for b in dengan)) == [
         tuple(b.values()) for b in tanpa
     ]
@@ -92,27 +92,27 @@ def test_urutan_opsi_tidak_berpengaruh(tmp_path, capsys):
     hasil = []
     for nama, urutan in [("a", JENIS), ("b", JENIS[::-1])]:
         berkas = tmp_path / nama
-        argumen = ["batch", "--jumlah", "200", "--seed", "1", "--keluar", str(berkas), "--masalah"]
+        argumen = ["batch", "--rows", "200", "--seed", "1", "--output", str(berkas), "--issues"]
         assert utama([*argumen, *(f"{j}=10" for j in urutan)]) == 0
         hasil.append(berkas.read_bytes())
     assert hasil[0] == hasil[1]
     assert hasil[0].count(b"\n") == 1 + 220
-    assert "duplikat:20 baris_akhir=220" in capsys.readouterr().err
+    assert "duplicates:20 final_rows=220" in capsys.readouterr().err
 
 
 def test_peringatan_kalau_tidak_kena(tmp_path, capsys):
-    argumen = ["batch", "--jumlah", "3", "--keluar", str(tmp_path / "a"), "--masalah", "kosong"]
+    argumen = ["batch", "--rows", "3", "--output", str(tmp_path / "a"), "--issues", "missing"]
     assert utama(argumen) == 0
-    assert "peringatan: kosong=5" in capsys.readouterr().err
+    assert "warning: missing=5" in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("nilai", ["typo=5", "kosong=101", "kosong=-1", "kosong=abc", "kosong="])
+@pytest.mark.parametrize("nilai", ["typo=5", "missing=101", "missing=-1", "missing=abc", "missing="])
 def test_masalah_salah(nilai, capsys):
     with pytest.raises(SystemExit):
-        utama(["batch", "--masalah", nilai])
-    assert "--masalah" in capsys.readouterr().err
+        utama(["batch", "--issues", nilai])
+    assert "--issues" in capsys.readouterr().err
 
 
 def test_masalah_ganda_ditolak(capsys):
-    assert utama(["batch", "--masalah", "kosong=5", "kosong=10"]) == 2
-    assert "lebih dari sekali" in capsys.readouterr().err
+    assert utama(["batch", "--issues", "missing=5", "missing=10"]) == 2
+    assert "more than once" in capsys.readouterr().err

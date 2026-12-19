@@ -41,7 +41,7 @@ def buat_record(bidang, persen_masalah, seed, sekarang=_sekarang_wib):
                     rusak_sel(record, jenis, sudah_kena, rng_masalah)
             yield record
             terakhir.append(record)
-            if kena("duplikat"):
+            if kena("duplicates"):
                 yield rng_masalah.choice(terakhir)
 
 

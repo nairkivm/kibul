@@ -39,7 +39,7 @@ def data():
 def test_bidang_buatan_pengguna(tmp_path):
     konfigurasi, hasil = tmp_path / "warung.toml", tmp_path / "hasil.csv"
     konfigurasi.write_text(WARUNG, encoding="utf-8")
-    argumen = ["batch", "--bidang", str(konfigurasi), "--jumlah", "10", "--keluar", str(hasil)]
+    argumen = ["batch", "--business", str(konfigurasi), "--rows", "10", "--output", str(hasil)]
     assert utama(argumen) == 0
     baris = hasil.read_text(encoding="utf-8").splitlines()
     assert len(baris) == 11
@@ -51,8 +51,8 @@ def test_bidang_buatan_pengguna(tmp_path):
     [
         (lambda d: d.pop("kota"), "kota"),
         (lambda d: d["kota"].update(Bandung=0), "kota.Bandung"),
-        (lambda d: d["produk"][0].update(harga=18050), "produk ke-1"),
-        (lambda d: d["produk"][1].update(id="FF-P01"), "id produk"),
+        (lambda d: d["produk"][0].update(harga=18050), r"produk\[1\]\.harga"),
+        (lambda d: d["produk"][1].update(id="FF-P01"), "product ids"),
         (lambda d: d.update(jam_buka=[22, 10]), "jam_buka"),
         (lambda d: d["diskon_persen"].update({"120": 1}), "diskon_persen"),
         (lambda d: d["kanal"]["GoFood"].pop("metode_bayar"), "kanal.GoFood.metode_bayar"),
@@ -62,7 +62,7 @@ def test_bidang_buatan_pengguna(tmp_path):
             lambda d: d["kolom_khusus"].append(
                 {"nama": "merek", "tingkat": "item", "dari_produk": "merek"}
             ),
-            "produk 'FF-P01' belum punya 'merek'",
+            "product 'FF-P01' has no 'merek'",
         ),
     ],
 )
@@ -80,5 +80,5 @@ def test_bidang_tidak_dikenal():
 def test_toml_rusak(tmp_path):
     berkas = tmp_path / "rusak.toml"
     berkas.write_text("nama = ")
-    with pytest.raises(KesalahanKonfigurasi, match="bukan TOML"):
+    with pytest.raises(KesalahanKonfigurasi, match="not valid TOML"):
         muat_bidang(str(berkas))
