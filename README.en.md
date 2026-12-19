@@ -8,7 +8,7 @@ A synthetic Indonesian data generator for learning data analysis.
 
 ## Status
 
-In development towards version 0.1. Batch output, messy data, and streaming work for an online fast food shop and an online electronics shop. The reasoning behind the design is in the [design document](docs/rancangan.md), in Indonesian.
+Version 0.1.0. Batch output, messy data, and streaming work for an online fast food shop and an online electronics shop. The reasoning behind the design is in the [design document](docs/rancangan.md), in Indonesian.
 
 ## Installation
 

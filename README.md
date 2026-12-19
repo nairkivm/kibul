@@ -8,7 +8,7 @@ Namanya "kibul" karena semua datanya memang kibul: palsu, dibuat mesin, dan tida
 
 ## Status
 
-Dalam pengembangan menuju versi 0.1. Batch, data berantakan, dan stream sudah berfungsi untuk toko online fast food dan elektronik. Alasan di balik desainnya ada di [rancangan](docs/rancangan.md).
+Versi 0.1.0. Batch, data berantakan, dan stream sudah berfungsi untuk toko online fast food dan elektronik. Alasan di balik desainnya ada di [rancangan](docs/rancangan.md).
 
 ## Pemasangan
 

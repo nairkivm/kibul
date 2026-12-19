@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "kibul"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Generator data sintetis UMKM Indonesia untuk belajar analisis data"
 readme = "README.md"
 requires-python = ">=3.11"
