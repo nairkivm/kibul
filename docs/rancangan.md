@@ -407,7 +407,7 @@ Termasuk: dua bidang, satu CSV datar, lima jenis masalah, stream JSON Lines, dan
 
 Tidak termasuk: UI, API, Kafka, CSV berelasi, Excel atau Parquet, consumer, ETL, dashboard, penilaian latihan, dan skenario selain UMKM.
 
-Batch disusun di memori. Target awalnya sampai 100.000 baris di laptop biasa, dan angka ini baru akan diukur di fase 1.
+Batch disusun di memori. Target awalnya sampai 100.000 baris di laptop biasa. Pengukuran fase 1 di satu laptop Windows: sekitar 8 detik untuk 100.000 baris.
 
 ## 7. Asumsi
 

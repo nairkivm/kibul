@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "kibul"
+version = "0.1.0.dev0"
+description = "Generator data sintetis UMKM Indonesia untuk belajar analisis data"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+# Versi Faker dikunci persis: nama yang dihasilkan seed yang sama bisa berubah
+# antarversi, termasuk versi patch.
+dependencies = ["faker==40.83.0"]
+
+[project.urls]
+Repository = "https://github.com/nairkivm/kibul"
+
+[project.scripts]
+kibul = "kibul.cli:utama"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/kibul"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

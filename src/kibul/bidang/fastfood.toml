@@ -1,0 +1,142 @@
+# Toko online fast food. Harga adalah asumsi, bukan hasil riset pasar.
+# Angka di sebelah pilihan adalah bobot: makin besar, makin sering muncul.
+
+nama = "fastfood"
+awalan_id = "FF"
+jam_buka = [10, 22]                # buka pukul 10.00, pesanan terakhir 21.59
+jam_ramai = [11, 12, 18, 19]
+peluang_batal = 0.05
+item_per_pesanan = { "1" = 45, "2" = 35, "3" = 15, "4" = 5 }
+diskon_persen = { "0" = 80, "10" = 15, "20" = 5 }
+
+[kota]
+"Bandung" = 70
+"Cimahi" = 30
+
+[kanal.WhatsApp]
+bobot = 35
+metode_bayar = { "QRIS" = 45, "Transfer BRI" = 25, "Tunai" = 30 }
+
+[kanal.GoFood]
+bobot = 40
+metode_bayar = { "GoPay" = 80, "Tunai" = 20 }
+
+[kanal.GrabFood]
+bobot = 25
+metode_bayar = { "OVO" = 75, "Tunai" = 25 }
+
+[[produk]]
+id = "FF-P01"
+nama = "Ayam Goreng"
+kategori = "Ayam"
+harga = 18000
+bobot = 12
+maks_jumlah = 5
+bisa_pedas = true
+
+[[produk]]
+id = "FF-P02"
+nama = "Ayam Geprek"
+kategori = "Ayam"
+harga = 20000
+bobot = 12
+maks_jumlah = 5
+bisa_pedas = true
+
+[[produk]]
+id = "FF-P03"
+nama = "Paket Ayam Goreng"
+kategori = "Paket"
+harga = 28000
+bobot = 14
+maks_jumlah = 4
+bisa_pedas = true
+
+[[produk]]
+id = "FF-P04"
+nama = "Paket Ayam Bakar"
+kategori = "Paket"
+harga = 32000
+bobot = 12
+maks_jumlah = 4
+bisa_pedas = true
+
+[[produk]]
+id = "FF-P05"
+nama = "Burger Ayam"
+kategori = "Burger"
+harga = 25000
+bobot = 8
+maks_jumlah = 4
+bisa_pedas = true
+
+[[produk]]
+id = "FF-P06"
+nama = "Burger Keju"
+kategori = "Burger"
+harga = 30000
+bobot = 6
+maks_jumlah = 4
+
+[[produk]]
+id = "FF-P07"
+nama = "Kentang Goreng"
+kategori = "Camilan"
+harga = 15000
+bobot = 10
+maks_jumlah = 5
+
+[[produk]]
+id = "FF-P08"
+nama = "Kulit Ayam Krispi"
+kategori = "Camilan"
+harga = 14000
+bobot = 6
+maks_jumlah = 5
+bisa_pedas = true
+
+[[produk]]
+id = "FF-P09"
+nama = "Es Teh Manis"
+kategori = "Minuman"
+harga = 5000
+bobot = 16
+maks_jumlah = 5
+
+[[produk]]
+id = "FF-P10"
+nama = "Es Jeruk"
+kategori = "Minuman"
+harga = 8000
+bobot = 8
+maks_jumlah = 5
+
+[[produk]]
+id = "FF-P11"
+nama = "Es Kopi Susu"
+kategori = "Minuman"
+harga = 18000
+bobot = 7
+maks_jumlah = 4
+
+[[produk]]
+id = "FF-P12"
+nama = "Air Mineral"
+kategori = "Minuman"
+harga = 4000
+bobot = 5
+maks_jumlah = 5
+
+# Dipilih untuk tiap item. Produk tanpa `bisa_pedas = true` memakai `selain_itu`.
+[[kolom_khusus]]
+nama = "level_pedas"
+tingkat = "item"
+pilihan = { "Tidak Pedas" = 30, "Sedang" = 40, "Pedas" = 30 }
+hanya_jika_produk = "bisa_pedas"
+selain_itu = "Tidak Pedas"
+
+# Dipilih sekali untuk seluruh pesanan.
+[[kolom_khusus]]
+nama = "layanan"
+tingkat = "pesanan"
+pilihan = { "Antar" = 75, "Ambil Sendiri" = 25 }
