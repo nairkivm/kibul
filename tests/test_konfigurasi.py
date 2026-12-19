@@ -58,6 +58,12 @@ def test_bidang_buatan_pengguna(tmp_path):
         (lambda d: d["kanal"]["GoFood"].pop("metode_bayar"), "kanal.GoFood.metode_bayar"),
         (lambda d: d["kolom_khusus"][1].update(nama="kota"), "kolom_khusus"),
         (lambda d: d["kolom_khusus"][0].pop("selain_itu"), "selain_itu"),
+        (
+            lambda d: d["kolom_khusus"].append(
+                {"nama": "merek", "tingkat": "item", "dari_produk": "merek"}
+            ),
+            "produk 'FF-P01' belum punya 'merek'",
+        ),
     ],
 )
 def test_konfigurasi_salah_dijelaskan(data, ubah, pesan):

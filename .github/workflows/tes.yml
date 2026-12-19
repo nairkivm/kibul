@@ -25,4 +25,8 @@ jobs:
       - name: Smoke test
         run: |
           kibul batch --jumlah 100 --seed 42
+          kibul batch --bidang elektronik --jumlah 100 --seed 42 --masalah duplikat=5 kosong=10
+          kibul stream --laju 10 --maks 5 --keluar stream.jsonl
           python -c "import csv; assert len(list(csv.DictReader(open('kibul_fastfood.csv', encoding='utf-8')))) == 100"
+          python -c "import csv; assert len(list(csv.DictReader(open('kibul_elektronik.csv', encoding='utf-8')))) == 105"
+          python -c "import json; assert len([json.loads(b) for b in open('stream.jsonl', encoding='utf-8')]) == 5"

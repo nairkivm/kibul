@@ -62,7 +62,7 @@ Dua record per detik keluar ke stdout, satu objek JSON per baris, sampai Ctrl+C 
 | `--jumlah` | batch | 1000 | Jumlah baris bersih |
 | `--mulai`, `--sampai` | batch | `2025-01-01`, `2025-12-31` | Rentang tanggal pesanan |
 | `--pemisah` | batch | `koma` | `koma` atau `titik-koma`. Excel dengan regional Indonesia biasanya mengharapkan titik koma |
-| `--timpa` | batch | mati | Izinkan menimpa berkas yang sudah ada |
+| `--timpa` | keduanya | mati | Izinkan menimpa berkas yang sudah ada |
 | `--laju` | stream | 1 | Record per detik |
 | `--maks` | stream | tanpa batas | Berhenti setelah sekian record |
 | `--keluar` | keduanya | berkas CSV (batch), stdout (stream) | Path berkas keluaran. `-` berarti stdout |
@@ -140,7 +140,7 @@ Rekomendasi: tetap pakai Faker langsung. fakedpy praktis untuk membuat tabel aca
 - Produk, harga, kategori, kota, kanal, dan metode bayar, beserta bobot peluangnya.
 - Metode bayar yang boleh dipakai di tiap kanal.
 - Jam buka, jam ramai, pilihan diskon, peluang pembatalan, dan batas jumlah per produk.
-- Kolom khusus dari atribut produk (seperti `merek`) atau dari pilihan berbobot (seperti `layanan`).
+- Kolom khusus dari atribut produk lewat `dari_produk` (seperti `merek`) atau dari pilihan berbobot (seperti `layanan`).
 - Bidang baru yang cocok dengan bentuk "pelanggan memesan produk".
 
 Contoh potongan `fastfood.toml`:
@@ -235,7 +235,7 @@ Satu baris mewakili satu produk dalam satu pesanan. Pesanan dengan tiga produk m
 | | Fast food | Elektronik |
 |---|---|---|
 | Produk | Ayam Goreng, Paket Ayam Bakar, Burger Ayam, Kentang Goreng, Es Teh Manis | Kabel USB-C, Power Bank, Earbuds Bluetooth, Keyboard, Monitor 24 Inci |
-| Kategori | Ayam, Paket, Burger, Camilan, Minuman | Aksesori, Audio, Komputer, Daya |
+| Kategori | Ayam, Paket, Burger, Camilan, Minuman | Aksesori, Audio, Komputer, Daya, Rumah |
 | Kanal | WhatsApp, GoFood, GrabFood | Website, Tokopedia, Shopee |
 | Kota | Bandung dan Cimahi, karena pengantaran lokal | Jakarta, Surabaya, Makassar, dan kota lain, karena dikirim |
 | Jam pesanan | 10.00 sampai 21.59, ramai saat makan siang dan malam | Sepanjang hari, ramai malam |

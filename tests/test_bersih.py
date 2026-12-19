@@ -53,6 +53,8 @@ def test_aturan_konsistensi(bidang, seed, jumlah):
         assert b["waktu_pesanan"].hour in bidang.jam.nilai
         assert MULAI <= b["waktu_pesanan"].date() <= SAMPAI
         for kolom in bidang.kolom_khusus:
+            if kolom.dari_produk:
+                assert b[kolom.nama] == produk[b["id_produk"]].atribut[kolom.dari_produk]
             syarat = kolom.hanya_jika_produk
             if syarat and not produk[b["id_produk"]].atribut.get(syarat):
                 assert b[kolom.nama] == kolom.selain_itu

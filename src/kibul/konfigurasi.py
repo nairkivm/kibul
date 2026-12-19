@@ -55,7 +55,8 @@ class Produk:
 class KolomKhusus:
     nama: str
     tingkat: str  # "item" atau "pesanan"
-    pilihan: Pilihan
+    pilihan: Pilihan | None
+    dari_produk: str | None  # nama atribut produk yang disalin, pengganti pilihan
     hanya_jika_produk: str | None
     selain_itu: str | None
 
@@ -123,7 +124,7 @@ def baca_bidang(data):
     peluang_batal = _ambil(data, "peluang_batal", (int, float))
     _wajib(0 <= peluang_batal <= 1, "peluang_batal harus antara 0 dan 1")
 
-    kolom_khusus = tuple(_kolom_khusus(k) for k in data.get("kolom_khusus", []))
+    kolom_khusus = tuple(_kolom_khusus(k, produk) for k in data.get("kolom_khusus", []))
     nama_kolom = KOLOM_UMUM + tuple(k.nama for k in kolom_khusus)
     _wajib(len(set(nama_kolom)) == len(nama_kolom), "nama kolom_khusus sudah dipakai")
 
@@ -224,11 +225,18 @@ def _produk(data, urutan):
     )
 
 
-def _kolom_khusus(data):
+def _kolom_khusus(data, produk):
     nama = _ambil(data, "nama", str, "kolom_khusus.")
     letak = f"kolom_khusus.{nama}."
     tingkat = _ambil(data, "tingkat", str, letak)
     _wajib(tingkat in ("item", "pesanan"), f"'{letak}tingkat' harus 'item' atau 'pesanan'")
+    if "dari_produk" in data:
+        atribut = _ambil(data, "dari_produk", str, letak)
+        _wajib(tingkat == "item", f"'{letak}dari_produk' hanya untuk tingkat 'item'")
+        _wajib("pilihan" not in data, f"'{letak}pilihan' tidak bisa dipakai bersama dari_produk")
+        for p in produk:
+            _wajib(atribut in p.atribut, f"produk '{p.id}' belum punya '{atribut}'")
+        return KolomKhusus(nama, tingkat, None, atribut, None, None)
     syarat = data.get("hanya_jika_produk")
     if syarat is not None:
         _wajib(tingkat == "item", f"'{letak}hanya_jika_produk' hanya untuk tingkat 'item'")
@@ -237,6 +245,7 @@ def _kolom_khusus(data):
         nama=nama,
         tingkat=tingkat,
         pilihan=_pilihan(data, "pilihan", letak),
+        dari_produk=None,
         hanya_jika_produk=syarat,
         selain_itu=data.get("selain_itu"),
     )

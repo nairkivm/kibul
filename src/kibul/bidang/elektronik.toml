@@ -1,0 +1,163 @@
+# Toko online elektronik. Harga adalah asumsi, dan semua merek fiktif.
+# Angka di sebelah pilihan adalah bobot: makin besar, makin sering muncul.
+
+nama = "elektronik"
+awalan_id = "EL"
+jam_buka = [0, 24]                 # pesanan online masuk sepanjang hari
+jam_ramai = [12, 19, 20, 21]
+peluang_batal = 0.08
+item_per_pesanan = { "1" = 70, "2" = 22, "3" = 8 }
+diskon_persen = { "0" = 65, "5" = 15, "10" = 15, "20" = 5 }
+
+[kota]
+"Jakarta" = 30
+"Surabaya" = 15
+"Bandung" = 15
+"Medan" = 10
+"Semarang" = 10
+"Makassar" = 8
+"Yogyakarta" = 7
+"Denpasar" = 5
+
+[kanal.Website]
+bobot = 20
+metode_bayar = { "Transfer BRI" = 50, "QRIS" = 50 }
+
+[kanal.Tokopedia]
+bobot = 40
+metode_bayar = { "GoPay" = 50, "Transfer BRI" = 35, "COD" = 15 }
+
+[kanal.Shopee]
+bobot = 40
+metode_bayar = { "ShopeePay" = 55, "Transfer BRI" = 25, "COD" = 20 }
+
+[[produk]]
+id = "EL-P01"
+nama = "Kabel USB-C 1 Meter"
+kategori = "Aksesori"
+harga = 35000
+bobot = 16
+maks_jumlah = 5
+merek = "Nusatek"
+garansi_bulan = 6
+
+[[produk]]
+id = "EL-P02"
+nama = "Charger 20 Watt"
+kategori = "Aksesori"
+harga = 99000
+bobot = 12
+maks_jumlah = 3
+merek = "Nusatek"
+garansi_bulan = 12
+
+[[produk]]
+id = "EL-P03"
+nama = "Power Bank 10.000 mAh"
+kategori = "Daya"
+harga = 189000
+bobot = 12
+maks_jumlah = 3
+merek = "Dayaku"
+garansi_bulan = 12
+
+[[produk]]
+id = "EL-P04"
+nama = "Baterai AA Isi Ulang"
+kategori = "Daya"
+harga = 89000
+bobot = 10
+maks_jumlah = 5
+merek = "Dayaku"
+garansi_bulan = 6
+
+[[produk]]
+id = "EL-P05"
+nama = "Mouse Nirkabel"
+kategori = "Komputer"
+harga = 119000
+bobot = 10
+maks_jumlah = 3
+merek = "Ketikin"
+garansi_bulan = 12
+
+[[produk]]
+id = "EL-P06"
+nama = "Keyboard Mekanik"
+kategori = "Komputer"
+harga = 425000
+bobot = 6
+maks_jumlah = 2
+merek = "Ketikin"
+garansi_bulan = 12
+
+[[produk]]
+id = "EL-P07"
+nama = "SSD 512 GB"
+kategori = "Komputer"
+harga = 689000
+bobot = 5
+maks_jumlah = 2
+merek = "Nusatek"
+garansi_bulan = 36
+
+[[produk]]
+id = "EL-P08"
+nama = "Monitor 24 Inci"
+kategori = "Komputer"
+harga = 1650000
+bobot = 3
+maks_jumlah = 1
+merek = "Pandang"
+garansi_bulan = 36
+
+[[produk]]
+id = "EL-P09"
+nama = "Earbuds Bluetooth"
+kategori = "Audio"
+harga = 249000
+bobot = 12
+maks_jumlah = 2
+merek = "Suaraku"
+garansi_bulan = 12
+
+[[produk]]
+id = "EL-P10"
+nama = "Speaker Portabel"
+kategori = "Audio"
+harga = 329000
+bobot = 7
+maks_jumlah = 2
+merek = "Suaraku"
+garansi_bulan = 12
+
+[[produk]]
+id = "EL-P11"
+nama = "Lampu Meja LED"
+kategori = "Rumah"
+harga = 145000
+bobot = 7
+maks_jumlah = 3
+merek = "Terangi"
+garansi_bulan = 6
+
+[[produk]]
+id = "EL-P12"
+nama = "Kipas Angin Meja"
+kategori = "Rumah"
+harga = 215000
+bobot = 6
+maks_jumlah = 2
+merek = "Terangi"
+garansi_bulan = 12
+
+# Disalin dari atribut produk, jadi nilainya selalu sama untuk produk yang sama.
+[[kolom_khusus]]
+nama = "merek"
+tingkat = "item"
+dari_produk = "merek"
+
+[[kolom_khusus]]
+nama = "garansi_bulan"
+tingkat = "item"
+dari_produk = "garansi_bulan"

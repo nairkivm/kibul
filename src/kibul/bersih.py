@@ -1,4 +1,7 @@
-"""Membuat data bersih: pelanggan, pesanan, lalu satu baris per item pesanan."""
+"""Membuat data bersih: pelanggan, pesanan, lalu satu baris per item pesanan.
+
+Batch memakai `buat_baris`. Stream memakai fungsi lain yang sama dengan batch.
+"""
 
 import random
 from datetime import datetime, time, timedelta
@@ -11,29 +14,37 @@ def buat_baris(bidang, jumlah, seed, mulai, sampai):
 
     `mulai` dan `sampai` adalah tanggal, dan keduanya ikut dihitung.
     """
-    # Sumber acak diberi nama supaya penyuntik masalah nanti bisa memakai sumber
-    # lain tanpa mengubah data bersihnya.
+    # Sumber acak diberi nama supaya penyuntik masalah bisa memakai sumber lain
+    # tanpa mengubah data bersihnya.
     rng = random.Random(f"{seed}:bersih")
-    pelanggan = _buat_pelanggan(bidang, max(20, jumlah // 5), seed, rng)
+    pelanggan = buat_pelanggan(bidang, max(20, jumlah // 5), seed, rng)
 
     pesanan = []
     sisa = jumlah
     while sisa > 0:
         banyak_item = min(bidang.item_per_pesanan.ambil(rng), len(bidang.produk), sisa)
-        pesanan.append(_buat_pesanan(bidang, banyak_item, pelanggan, mulai, sampai, rng))
+        waktu = _waktu_acak(bidang, mulai, sampai, rng)
+        pesanan.append(buat_pesanan(bidang, banyak_item, pelanggan, waktu, rng))
         sisa -= banyak_item
 
     pesanan.sort(key=lambda p: p[0]["waktu_pesanan"])
     baris = []
     for nomor, (kepala, daftar_item) in enumerate(pesanan, 1):
-        kepala["id_pesanan"] = f"{bidang.awalan_id}-{nomor:06d}"
-        for no_item, item in enumerate(daftar_item, 1):
-            lengkap = {**kepala, **item, "no_item": no_item}
-            baris.append({kolom: lengkap[kolom] for kolom in bidang.kolom})
+        baris.extend(jadi_baris(bidang, nomor, kepala, daftar_item))
     return baris
 
 
-def _buat_pelanggan(bidang, banyak, seed, rng):
+def jadi_baris(bidang, nomor, kepala, daftar_item):
+    """Meratakan satu pesanan menjadi satu baris per item, sesuai urutan kolom bidang."""
+    id_pesanan = f"{bidang.awalan_id}-{nomor:06d}"
+    baris = []
+    for no_item, item in enumerate(daftar_item, 1):
+        lengkap = {**kepala, **item, "id_pesanan": id_pesanan, "no_item": no_item}
+        baris.append({kolom: lengkap[kolom] for kolom in bidang.kolom})
+    return baris
+
+
+def buat_pelanggan(bidang, banyak, seed, rng):
     fake = Faker("id_ID")
     fake.seed_instance(seed)
     return [
@@ -46,11 +57,11 @@ def _buat_pelanggan(bidang, banyak, seed, rng):
     ]
 
 
-def _buat_pesanan(bidang, banyak_item, pelanggan, mulai, sampai, rng):
+def buat_pesanan(bidang, banyak_item, pelanggan, waktu, rng):
     """Mengembalikan nilai tingkat pesanan dan daftar itemnya."""
     kanal = bidang.kanal.ambil(rng)
     kepala = {
-        "waktu_pesanan": _waktu_acak(bidang, mulai, sampai, rng),
+        "waktu_pesanan": waktu,
         **rng.choice(pelanggan),
         "kanal": kanal,
         "metode_bayar": bidang.metode_bayar[kanal].ambil(rng),
@@ -93,7 +104,9 @@ def _buat_item(bidang, produk, rng):
         "total_item": produk.harga * jumlah * (100 - diskon) // 100,
     }
     for kolom in bidang.kolom_khusus:
-        if kolom.tingkat == "item":
+        if kolom.dari_produk:
+            item[kolom.nama] = produk.atribut[kolom.dari_produk]
+        elif kolom.tingkat == "item":
             berlaku = kolom.hanya_jika_produk is None or produk.atribut.get(kolom.hanya_jika_produk)
             item[kolom.nama] = kolom.pilihan.ambil(rng) if berlaku else kolom.selain_itu
     return item
